@@ -97,6 +97,10 @@ tfoot td{font-weight:600;border-bottom:0;font-size:18px}
 .sted{display:grid;grid-template-columns:88px minmax(0,1fr);gap:8px 14px;align-items:center;margin-top:14px}
 .sted i{display:flex;align-items:center;height:30px;border-radius:0 4px 4px 0;background:var(--line);padding-left:10px;font-style:normal;white-space:nowrap}
 .sted .du{background:var(--redfill);color:#fff;font-weight:600}
+.plan[data-u]{cursor:pointer}.plan .mer{grid-column:3;justify-self:start;margin-left:-8px;color:var(--red)}
+#dUke{padding-top:0}.uTopp{position:sticky;top:0;z-index:1;display:flex;justify-content:space-between;align-items:center;gap:12px;background:var(--bg);padding:16px 0 10px;margin-bottom:6px}
+.okt{padding:20px 0;border-top:1px solid var(--line)}.okt h3{font-size:26px}.okt h4{margin:14px 0 2px;font-size:16px}.okt ol,.okt ul{margin:4px 0 0;padding-left:22px}.okt li{padding:3px 0}
+.dager{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 18px;margin:8px 0 22px}.dager dt{color:var(--dim)}.dager dd{margin:0}
 .big{font-size:clamp(56px,9vw,88px)}
 /* installering og sikkerhetskopi */
 .hjem{margin-top:16px;padding:18px 20px;background:var(--soft);border-radius:12px}
@@ -151,7 +155,7 @@ footer{padding:28px 0 calc(100px + env(safe-area-inset-bottom));color:var(--dim)
 @media(max-width:820px){.two,.charts{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:820px){.log{grid-template-columns:minmax(0,1fr) auto auto;gap:0 12px}.log .d{grid-column:1/-1;font-size:14px}.log .p{display:none}.log .row{grid-column:1/-1;gap:0;margin-left:-8px}}
 @media(max-width:640px){
-.plan{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.plan p{grid-column:1/-1}
+.plan{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.plan p,.plan .mer{grid-column:1/-1}
 .hero{gap:10px 14px}.count{max-width:150px;font-size:15px;line-height:1.3}.count .num{margin-bottom:8px}#sumSeg button{padding:8px 9px;font-size:15px}.hero .row button.main{width:100%}
 .figs{gap:10px 26px}.figs .num{font-size:34px}
 #sum th:nth-child(5),#sum td:nth-child(5){display:none}#sum td{font-size:16px}th,td{padding-inline:4px}
@@ -275,6 +279,8 @@ footer{padding:28px 0 calc(100px + env(safe-area-inset-bottom));color:var(--dim)
   <div class="row"><button class="main" id="lagre">Lagre økt</button><button type="button" class="plain" data-lukk>Avbryt</button></div>
 </form></dialog>
 
+<dialog id="dUke" aria-labelledby="uTit"><div class="uTopp"><h2 id="uTit"></h2><button type="button" data-lukk>Lukk</button></div><div id="uInn"></div></dialog>
+
 <dialog id="dSet" aria-labelledby="sTit"><h2 id="sTit">Mål og innstillinger</h2>
 <form id="fSet" novalidate>
   <label>Navn på rennet<input id="sNavn" maxlength="60" autocomplete="off"></label>
@@ -308,7 +314,7 @@ const LOYPE=[[0,302,'Rena'],[9,640,'Skramstadsetra'],[12.5,820,'Dølfjellet'],[1
 const LEN=53;
 const STD={navn:'Birkebeinerrennet',dato:'2027-03-20',dist:53,gren:'ski',ukeKm:20,ukeOkt:3,skiMaal:1000,folg:true,terr:3,start:'10:00'};
 // 12 uker, summen er 1000 km: [langtur, bakkeøkt, intervaller, rolig til sammen, antall rolige, råd]
-const PLAN=[[18,8,0,34,3,'Finn rytmen. Alt skal gå så rolig at du kan snakke.'],[20,8,8,34,3,'Første uke med intervaller, for eksempel 4 × 4 minutter.'],[25,10,8,42,3,'Legg langturen til en løype med noen bakker.'],[18,8,0,34,3,'Rolig uke, så kroppen får hente seg inn.'],[28,12,10,45,3,'Finn lange bakker. De første 12,5 km i Birken går nesten bare oppover.'],[32,12,10,51,3,'Ta med sekken på langturen.'],[22,10,8,40,3,'Rolig uke. Kjenn etter om noe er vondt.'],[35,12,10,48,3,'Øv på å drikke og spise underveis på langturen.'],[38,14,12,51,3,'Gå langturen på fjellet hvis du kan.'],[40,14,12,54,3,'Generalprøve: 40 km kupert med full sekk.'],[22,10,8,40,3,'Trapp ned. Kortere økter, samme fart.'],[0,0,8,17,2,'Rennuke. Korte, lette økter og hvile før start.']];
+const PLAN=[[18,8,0,34,3,'Finn rytmen. Alt skal gå så rolig at du kan snakke.'],[20,8,8,34,3,'Første uke med intervaller.'],[25,10,8,42,3,'Legg langturen til en løype med noen bakker.'],[18,8,0,34,3,'Rolig uke, så kroppen får hente seg inn.'],[28,12,10,45,3,'Finn lange bakker. De første 12,5 km i Birken går nesten bare oppover.'],[32,12,10,51,3,'Ta med sekken på langturen.'],[22,10,8,40,3,'Rolig uke. Kjenn etter om noe er vondt.'],[35,12,10,48,3,'Øv på å drikke og spise underveis på langturen.'],[38,14,12,51,3,'Gå langturen på fjellet hvis du kan.'],[40,14,12,54,3,'Generalprøve: gå langturen kupert, med full sekk.'],[22,10,8,40,3,'Trapp ned. Kortere økter, samme fart.'],[0,0,8,17,2,'Rennuke. Korte, lette økter og hvile før start.']];
 const IDE={20:[['lop','Rask runde','5 minutter rolig, 10 minutter i jevn fart der du så vidt kan snakke, 5 minutter rolig.'],['sty','Staking på stua','Tre runder: 10 knebøy, 10 push-ups, 30 sekunder planke og 15 rygghev. Overkroppen får igjen i Sjusjøen.'],['ga','Bare ut døra','Gå ti minutter én vei og snu. Den korteste økta er den som holder vanen i live.'],['ski','Teknikkøkt','Gå uten staver i ti minutter, så med staver i ti. Kjenn etter at du får full vekt på én ski.']],
 45:[['lop','4 × 4 minutter','10 minutter oppvarming, fire drag på 4 minutter med 3 minutter rolig mellom, og jogg hjem.'],['ski','Bakkedrag','Finn en bakke på 2–3 minutter. Gå opp seks ganger i diagonalgang og skli rolig ned.'],['rul','Bare staking','Rolig tur på flatt underlag der du bare staker. Det er mye staking mellom Midtfjellet og mål.'],['lop','Rolig prat','Løp så rolig at du kan føre en samtale hele veien. Ring gjerne noen.']],
 90:[['ski','Langtur med sekk','Rolig langtur med minst 2 kg i sekken. Øv på å drikke og spise underveis.'],['ga','Topptur til fots','Finn det høyeste punktet i nærheten og gå dit. Ta med kakao.'],['ski','Fjelløkta','Halvannen time med så mange høydemeter som mulig. Hold igjen den første halvtimen.'],['rul','Lang og jevn','90 minutter i samme rolige fart. Den siste halvtimen skal gå like fort som den første.']]};
@@ -457,7 +463,7 @@ function plan(){
     const pr=Math.min(100,P.gjort/cfg.skiMaal*100);$('plBar').firstElementChild.style.width=pr+'%';$('plBar').setAttribute('aria-label',nf(pr)+' prosent av skimålet');
     const t=idag();
     $('plan').innerHTML=P.uker.map(u=>{const[l,b,iv,ro]=u.d,naa=iso(u.a)<=t&&t<iso(u.b),ferdig=iso(u.b)<=t,o=[l?`langtur ${nf(l,0)} km`:'',b?`bakkeøkt ${nf(b,0)} km`:'',iv?`intervaller ${nf(iv,0)} km`:'',`${u.n} rolige turer på ${nf(ro/u.n,0)} km`].filter(Boolean).join(', ');
-      return`<div class="plan${naa?' naa':''}"><div><strong>Uke ${ukenr(u.a)}</strong><small>${fd(u.a,{day:'numeric',month:'short'})} – ${fd(pluss(u.b,-1),{day:'numeric',month:'short'})}</small></div><div><span class="num">${nf(u.km,0)} km</span>${naa||ferdig||u.gjort?`<div class="track"><i style="width:${u.km?Math.min(100,u.gjort/u.km*100):100}%"></i></div><small>${nf(u.gjort)} km gått</small>`:''}</div><p>${o[0].toUpperCase()+o.slice(1)}.<small>${u.rad}</small></p></div>`}).join('');
+      return`<div class="plan${naa?' naa':''}"${u.km>=1?` data-u="${u.i}"`:''}><div><strong>Uke ${ukenr(u.a)}</strong><small>${fd(u.a,{day:'numeric',month:'short'})} – ${fd(pluss(u.b,-1),{day:'numeric',month:'short'})}</small></div><div><span class="num">${nf(u.km,0)} km</span>${naa||ferdig||u.gjort?`<div class="track"><i style="width:${u.km?Math.min(100,u.gjort/u.km*100):100}%"></i></div><small>${nf(u.gjort)} km gått</small>`:''}</div><p>${o[0].toUpperCase()+o.slice(1)}.<small>${u.rad}</small></p>${u.km>=1?`<button type="button" class="plain mer" aria-label="Slik gjør du øktene i uke ${ukenr(u.a)}">Slik gjør du øktene ›</button>`:''}</div>`}).join('');
   }
   $('terrSeg').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.v===cfg.terr));
   const h=F&&RENN.km/F.v;
@@ -466,6 +472,42 @@ function plan(){
   const maal=[8,7,6,5].map(t=>({t,v:RENN.km*tillegg()/t}));if(F)maal.push({t:h*tillegg(),v:F.v,du:1});maal.sort((a,b)=>b.t-a.t);const mx=Math.max(...maal.map(m=>m.v));
   $('sted').innerHTML=maal.map(m=>`<span>${m.du?'Du nå':m.t+' timer'}</span><i class="${m.du?'du':''}" style="width:${Math.max(32,m.v/mx*100)}%">${nf(m.v)} km/t</i>`).join('');
 }
+
+/* ukedetaljer: antall drag følger av kilometerne i planen og farten hennes */
+const ca=m=>'ca. '+tid(Math.max(5,Math.round(m/5)*5));
+const antall=(min,drag,lav,hoy)=>Math.min(hoy,Math.max(lav,Math.round((min-25)/drag)));
+const liste=(l,t='ol')=>`<${t}>${l.map(x=>`<li>${x}</li>`).join('')}</${t}>`;
+const okt=(tit,km,min,hvorfor,steg,rad)=>`<div class="okt"><h3>${tit}</h3><p class="dim">${km}, ${ca(min)}</p><p style="margin-top:8px">${hvorfor}</p><h4>Slik gjør du</h4>${liste(steg)}<h4>Tips</h4>${liste(rad,'ul')}</div>`;
+function ukeDetaljer(i){
+  const u=planen().uker[i],F=skifart(),v=F?.v||7,[l,b,iv,ro]=u.d,min=km=>km/v*60,renn=i===11,sekk=i>=5&&!renn,enRo=ro/u.n,km=x=>nf(x,0)+' km',ut=[];
+  if(l){const m=min(l);ut.push(okt('Langtur',km(l),m,'Den viktigste økta i uka. Den lærer kroppen å holde på lenge og bruke fett som drivstoff.',[
+    'Gå den første halvtimen ekstra rolig.','Hold en fart der du kan snakke i hele setninger, også oppover. Gå heller fiskebein eller ta korte steg enn å presse.',
+    m>=75?'Drikk noen slurker hvert 20. minutt, og spis litt hver halvtime fra første time.':'Drikk noen slurker underveis.','Farten skal være den samme på slutten som i starten. Må du sakke mye, startet du for fort.'],
+    [sekk?'Gå med sekk på minst 2 kg, som i rennet.':'Ta med ekstra tøy, drikke og litt mat i sekken.',i===9?'Dette er generalprøven. Bruk skiene, klærne og maten du skal ha i rennet.':'Du kan ta pauser. Det er tiden på beina som teller.']))}
+  if(b){const m=min(b),n=antall(m,6,4,8);ut.push(okt('Bakkeøkt',km(b),m,'Du går opp den samme bakken flere ganger. Det gir styrke og teknikk til de lange stigningene i Birken.',[
+    'Varm opp rolig i 15 minutter.',`Finn en bakke det tar rundt 3 minutter å gå opp. Gå den opp ${n} ganger.`,
+    'Hold jevn fart hele veien opp, så hardt at du bare klarer noen få ord om gangen. Du skal kunne gå ett drag til når du er ferdig.',
+    'Skli rolig ned igjen. Det er pausen din, rundt 3 minutter.','Gå rolig resten av kilometerne, minst 10 minutter.'],
+    ['Gå diagonalgang så lenge du har feste, og fiskebein når det blir for bratt. Se framover, ikke ned på skiene.','Er bakken kortere, går du flere ganger.','Har du bare flate løyper, kan du gå fort opp en bakke til fots med staver i stedet. Da teller ikke kilometerne som ski, men treningen er like nyttig.']))}
+  if(iv){const m=min(iv),lang=[2,5,7,9].includes(i);let a,d,p,pust;
+    if(renn){a=3;d=3;p=2;pust='litt fortere enn du skal gå i rennet, men uten å bli stiv'}
+    else if(lang){a=antall(m,10,2,5);d=8;p=2;pust='så hardt at du bare klarer korte setninger. Det er roligere enn på 4-minuttersdrag'}
+    else{a=antall(m,7,3,6);d=4;p=3;pust='så hardt at du bare klarer noen få ord om gangen'}
+    ut.push(okt(`Intervaller, ${a} × ${d} minutter`,km(iv),m,renn?'En kort økt som holder kroppen våken uten å slite den ut.':lang?'Lengre drag i jevn fart gjør at du kan holde høyere fart lenge uten å stivne.':'Korte, harde drag gir bedre kondisjon.',[
+    `Varm opp rolig i 15 minutter, med noen korte fartsøkninger mot slutten.`,`Gå ${a} drag på ${d} minutter. Gå ${pust}.`,`Gå helt rolig i ${p} minutter mellom dragene.`,'Gå rolig resten av kilometerne, minst 10 minutter.'],
+    ['Det siste draget skal gå like fort som det første. Start heller litt for rolig.','Du kan gå i flat løype. Bytt mellom diagonalgang og staking.']))}
+  ut.push(okt(`${u.n} rolige turer`,`${km(enRo)} hver`,min(enRo),'Rolige turer gir mange kilometer uten å slite deg ut. De utgjør omtrent halvparten av planen.',[
+    'Gå så rolig at du kan prate uanstrengt hele veien.','Bruk noen minutter på teknikk: gå uten staver, og kjenn at du får full vekt på én ski om gangen.','Avslutt mens du fortsatt føler deg lett.'],
+    ['Blir du andpusten i bakkene, går du saktere.',renn?'Turene skal føles for korte denne uka.':'Har du dårlig tid, kan du dele en tur i to eller hoppe over en av disse. Behold langturen.']));
+  const dag=renn?[['5 dager før','Rolig tur'],['4 dager før','Intervaller'],['3 dager før','Hvile'],['2 dager før','Rolig tur'],['Dagen før','Hvile, pakk sekken'],['Renndagen',esc(cfg.navn)]]
+    :[['Mandag','Hvile'],['Tirsdag',iv?'Intervaller':'Rolig tur'],['Onsdag',iv?'Rolig tur':'Hvile'],['Torsdag','Bakkeøkt'],['Fredag','Rolig tur'],['Lørdag','Rolig tur'],['Søndag','Langtur']];
+  $('uTit').textContent='Uke '+ukenr(u.a);
+  $('uInn').innerHTML=`<p class="dim">${fd(u.a,{day:'numeric',month:'long'})} – ${fd(pluss(u.b,-1),{day:'numeric',month:'long'})}</p><p style="font-size:18px;margin-top:4px"><strong>${km(u.km)} på ${u.okt} økter, ${ca(min(u.km))} til sammen.</strong> ${u.rad}</p>
+  <h3 style="margin-top:20px">Forslag til uka</h3><dl class="dager">${dag.map(([a,b])=>`<dt>${a}</dt><dd>${b}</dd>`).join('')}</dl>${ut.join('')}
+  <div class="okt"><p>Tidene er regnet ut fra ${F?`farten din, ${nf(v)} km/t`:'7 km/t, til du har registrert en skitur med tid'}. Bytt gjerne om på dagene, men ha minst én rolig dag mellom de harde øktene. Er du syk eller har vondt, hviler du.</p><p style="margin-top:12px" class="dim">Hvor hardt du skal gå, følger <a href="https://olt-skala.nif.no/olt_2024_no.pdf" style="color:inherit">Olympiatoppens intensitetsskala</a>. Øktene er satt sammen av Claude og er ikke laget av en trener.</p></div>`;
+  $('dUke').showModal();$('dUke').scrollTop=0;
+}
+$('plan').onclick=e=>{const r=e.target.closest('[data-u]');if(r)ukeDetaljer(+r.dataset.u)};
 $('terrSeg').onclick=e=>{const b=e.target.closest('button');if(!b)return;try{lagreValg({...cfg,terr:+b.dataset.v})}catch{toast(LAGFEIL)}};
 function merkene(){
   const T=tallene(S);
