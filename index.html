@@ -109,6 +109,8 @@ textarea{min-height:110px;resize:vertical}
 #faner a[aria-current]{background:var(--ink);color:var(--bg)}
 #rTopp{background:linear-gradient(var(--sky1),var(--sky2) 160%);color:#fff;padding:calc(28px + env(safe-area-inset-top)) 0 26px}
 #rTopp p{font-size:18px;margin-top:8px}
+.start{display:grid;gap:6px 16px;margin-top:14px;max-width:680px}.start input{width:150px;font-size:20px;font-weight:600}
+.pass .sent .num:not(.frist){color:var(--red)}.pass .sent .etp strong{color:var(--red)}
 .pass{list-style:none;margin:0;padding:0;max-width:680px}
 .pass li{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:2px 20px;padding:18px 0;border-bottom:1px solid var(--line);align-items:end}
 .pass h3{font-size:26px}.pass .km{color:var(--dim)}.pass small{display:block;font-size:14px;color:var(--dim)}
@@ -252,10 +254,11 @@ footer{padding:28px 0 calc(100px + env(safe-area-inset-bottom));color:var(--dim)
 <div id="sRenn" hidden>
 <div id="rTopp"><div class="in"><h1>Passeringstider</h1><p id="rMaal"></p></div></div>
 <main class="in" style="padding-top:12px;padding-bottom:calc(110px + env(safe-area-inset-bottom))">
+  <div class="start"><label>Starttiden din<br><input id="startTid" type="time" required></label><p id="rSvar" role="status"></p></div>
   <ol class="pass" id="pass"></ol>
   <h2 style="font-size:28px;margin-top:34px">Slik er tidene regnet ut</h2>
-  <p style="margin-top:8px;max-width:62ch">Jevn fart passer dårlig i Birken, siden det går mye oppover først og nedover til slutt. Tidene følger derfor fordelingen til 37 løpere som gikk inn på mellom 6 t 15 min og 6 t 45 min i 2023, rundet av til nærmeste 5 minutter. Føre og vær kan flytte dem.</p>
-  <p style="margin-top:12px;max-width:62ch">Den som ikke har passert innen sperrefristen, blir tatt ut av rennet. Kilometer og frister er hentet fra <a href="https://birken.no/no/ski/birkebeinerrennet-54-km" style="color:inherit">birken.no</a> i desember 2026. Sjekk dem igjen før start.</p>
+  <p style="margin-top:8px;max-width:62ch">Jevn fart passer dårlig i Birken, siden det går mye oppover først og nedover til slutt. Tidene følger derfor fordelingen til 37 løpere som gikk inn på mellom 6 t 15 min og 6 t 45 min i 2023, rundet av til nærmeste 5 minutter. Sluttiden er 6 t 30 min uansett når du starter. Føre og vær kan flytte dem.</p>
+  <p style="margin-top:12px;max-width:62ch">Den som ikke har passert innen sperrefristen, blir tatt ut av rennet. Fristene er faste klokkeslett og flytter seg ikke med starttiden din. Kilometer og frister er hentet fra <a href="https://birken.no/no/ski/birkebeinerrennet-54-km" style="color:inherit">birken.no</a> i desember 2026. Sjekk dem igjen før start.</p>
 </main>
 </div>
 <nav id="faner" aria-label="Sider"><a href="#trening">Trening</a><a href="#passering">Passeringstider</a></nav>
@@ -303,7 +306,7 @@ const REISE=['ski','rul','lop','ga'];
 // km fra start og høyde over havet, etter Birkens løypebeskrivelse. Starthøyden er regnet ut fra stigning og fall.
 const LOYPE=[[0,302,'Rena'],[9,640,'Skramstadsetra'],[12.5,820,'Dølfjellet'],[15.5,760,'Dambua'],[20,880,'Raudfjellet'],[28,660,'Kvarstaddammen'],[35,910,'Midtfjellet'],[40,880,'Sjusjøen'],[53,490,'Lillehammer']];
 const LEN=53;
-const STD={navn:'Birkebeinerrennet',dato:'2027-03-20',dist:53,gren:'ski',ukeKm:20,ukeOkt:3,skiMaal:1000,folg:true,terr:3};
+const STD={navn:'Birkebeinerrennet',dato:'2027-03-20',dist:53,gren:'ski',ukeKm:20,ukeOkt:3,skiMaal:1000,folg:true,terr:3,start:'10:00'};
 // 12 uker, summen er 1000 km: [langtur, bakkeøkt, intervaller, rolig til sammen, antall rolige, råd]
 const PLAN=[[18,8,0,34,3,'Finn rytmen. Alt skal gå så rolig at du kan snakke.'],[20,8,8,34,3,'Første uke med intervaller, for eksempel 4 × 4 minutter.'],[25,10,8,42,3,'Legg langturen til en løype med noen bakker.'],[18,8,0,34,3,'Rolig uke, så kroppen får hente seg inn.'],[28,12,10,45,3,'Finn lange bakker. De første 12,5 km i Birken går nesten bare oppover.'],[32,12,10,51,3,'Ta med sekken på langturen.'],[22,10,8,40,3,'Rolig uke. Kjenn etter om noe er vondt.'],[35,12,10,48,3,'Øv på å drikke og spise underveis på langturen.'],[38,14,12,51,3,'Gå langturen på fjellet hvis du kan.'],[40,14,12,54,3,'Generalprøve: 40 km kupert med full sekk.'],[22,10,8,40,3,'Trapp ned. Kortere økter, samme fart.'],[0,0,8,17,2,'Rennuke. Korte, lette økter og hvile før start.']];
 const IDE={20:[['lop','Rask runde','5 minutter rolig, 10 minutter i jevn fart der du så vidt kan snakke, 5 minutter rolig.'],['sty','Staking på stua','Tre runder: 10 knebøy, 10 push-ups, 30 sekunder planke og 15 rygghev. Overkroppen får igjen i Sjusjøen.'],['ga','Bare ut døra','Gå ti minutter én vei og snu. Den korteste økta er den som holder vanen i live.'],['ski','Teknikkøkt','Gå uten staver i ti minutter, så med staver i ti. Kjenn etter at du får full vekt på én ski.']],
@@ -490,7 +493,8 @@ const LAGFEIL='Det ble ikke lagret. Sjekk om telefonen er full, og prøv igjen.'
 const OKTER='birken-okter',VALG='birken-valg',KOPI='birken-kopi';
 const les=k=>JSON.parse(localStorage.getItem(k)||'null');
 const skriv=(k,v)=>localStorage.setItem(k,JSON.stringify(v));
-const rensValg=o=>{const c={...STD};for(const k in STD)if(o?.[k]!=null)c[k]=o[k];c.navn=String(c.navn).slice(0,60);if(!gyldigDato(c.dato))c.dato=STD.dato;if(!A[c.gren])c.gren=STD.gren;c.folg=c.folg!==false;if(![3,10,15].includes(c.terr))c.terr=3;for(const k of['dist','ukeKm','ukeOkt','skiMaal'])if(!(typeof c[k]==='number'&&c[k]>=0&&isFinite(c[k])))c[k]=STD[k];return c};
+const gyldigKl=s=>/^([01]\d|2[0-3]):[0-5]\d$/.test(s);
+const rensValg=o=>{const c={...STD};for(const k in STD)if(o?.[k]!=null)c[k]=o[k];c.navn=String(c.navn).slice(0,60);if(!gyldigDato(c.dato))c.dato=STD.dato;if(!A[c.gren])c.gren=STD.gren;if(!gyldigKl(c.start))c.start=STD.start;c.folg=c.folg!==false;if(![3,10,15].includes(c.terr))c.terr=3;for(const k of['dist','ukeKm','ukeOkt','skiMaal'])if(!(typeof c[k]==='number'&&c[k]>=0&&isFinite(c[k])))c[k]=STD[k];return c};
 function hent(){
   try{const l=les(OKTER)||[];if(!Array.isArray(l))throw 0;S=sorter(l.map(o=>rens(String(o.id),o)));cfg=rensValg(les(VALG));lesbar=true;status('')}
   catch{lesbar=false;status('Appen får ikke lest øktene på denne enheten. Ingenting er slettet. Lukk appen helt og åpne den igjen.')}
@@ -498,7 +502,7 @@ function hent(){
 const krev=()=>{if(!lesbar)throw Error('Lageret kan ikke leses')};
 // leser lageret på nytt før hver endring, så to åpne vinduer ikke skriver over hverandre
 function lagreOkter(endre){hent();krev();const ny=sorter(endre([...S]));skriv(OKTER,ny);S=ny;tegn();navigator.storage?.persist?.().catch(()=>{})}
-function lagreValg(o){krev();skriv(VALG,o);cfg=rensValg(o);uka();plan();statistikk()}
+function lagreValg(o){krev();skriv(VALG,o);cfg=rensValg(o);uka();plan();statistikk();passering()}
 const settOkt=o=>lagreOkter(l=>[...l.filter(x=>x.id!==o.id),o]);
 const nyId=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,10);
 
@@ -560,19 +564,26 @@ let sistW=0;const ro=new ResizeObserver(()=>{if(innerWidth!==sistW){sistW=innerW
 let dagNaa=idag();document.addEventListener('visibilitychange',()=>{if(!document.hidden&&dagNaa!==idag()){dagNaa=idag();tegn();if(!datoRort){$('dato').max=idag();$('dato').value=idag()}}});
 
 /* passeringstider: minutter etter start for 6 t 30 min, og sperrefrist i minutter etter midnatt */
-const START=600,PASS=[['Skramstadsetra',9,75,735],['Kvarstad',28,215,930],['Sjusjøen',40,320,1050],['Mål, Lillehammer',53,390,1140]];
-const kl=m=>Math.floor(m/60)+':'+String(m%60).padStart(2,'0');
-{const maal=PASS.at(-1)[2];
-$('rMaal').textContent=`Start kl. ${kl(START)}. I mål kl. ${kl(START+maal)} etter ${tid(maal)}.`;
-$('pass').innerHTML=PASS.map(([navn,km,min,frist],i)=>{const[,k0,m0]=PASS[i-1]||[0,0,0];
-  return`<li><div><h3>${navn}</h3><span class="km">${km} km</span></div><div class="t"><small>Vær her</small><span class="num">${kl(START+min)}</span></div><div class="t"><small>Sperrefrist</small><span class="num frist">${kl(frist)}</span></div><div class="etp">${tid(min)} etter start, ${tid(frist-START-min)} før fristen. Etappen er ${km-k0} km i ${nf((km-k0)/(min-m0)*60)} km/t.</div></li>`}).join('')}
+const PASS=[['Skramstadsetra',9,75,735],['Kvarstad',28,215,930],['Sjusjøen',40,320,1050],['Mål, Lillehammer',53,390,1140]];
+const kl=m=>Math.floor(m/60)%24+':'+String(m%60).padStart(2,'0');
+function passering(){
+  const[t,m]=cfg.start.split(':').map(Number),start=t*60+m,slutt=PASS.at(-1)[2],felt=$('startTid');
+  if(document.activeElement!==felt)felt.value=cfg.start;
+  $('rMaal').textContent=`Start kl. ${kl(start)}. I mål kl. ${kl(start+slutt)} etter ${tid(slutt)}.`;
+  const p=PASS.map(([navn,km,min,frist],i)=>({navn,km,min,frist,naa:start+min,igjen:frist-start-min,dk:km-(PASS[i-1]?.[1]||0),dm:min-(PASS[i-1]?.[2]||0)}));
+  const sent=p.find(x=>x.igjen<0),knapp=p.reduce((a,b)=>b.igjen<a.igjen?b:a),seneste=Math.min(...PASS.map(x=>x[3]-x[2]));
+  $('rSvar').innerHTML=sent?`<span class="err">Med denne starttiden kommer du ${tid(-sent.igjen)} for sent til ${sent.navn}.</span> Med 6 t 30 min må du starte senest kl. ${kl(seneste)} for å rekke alle fristene.`:`Du rekker alle sperrefristene. Minst margin har du ved ${knapp.navn}: ${tid(knapp.igjen)}.`;
+  $('pass').innerHTML=p.map(x=>`<li${x.igjen<0?' class="sent"':''}><div><h3>${x.navn}</h3><span class="km">${x.km} km</span></div><div class="t"><small>Vær her</small><span class="num">${kl(x.naa)}</span></div><div class="t"><small>Sperrefrist</small><span class="num frist">${kl(x.frist)}</span></div><div class="etp">${tid(x.min)} etter start, ${x.igjen<0?`<strong>${tid(-x.igjen)} etter fristen</strong>`:x.igjen?tid(x.igjen)+' før fristen':'akkurat på fristen'}. Etappen er ${x.dk} km i ${nf(x.dk/x.dm*60)} km/t.</div></li>`).join('');
+}
+$('startTid').oninput=e=>{const v=e.target.value.slice(0,5);if(!gyldigKl(v))return;try{lagreValg({...cfg,start:v})}catch{toast(LAGFEIL)}};
+$('startTid').onblur=passering;
 const rull={};let side='';
 function visSide(){
   if(side)rull[side]=scrollY;
   const ny=location.hash==='#passering'?'sRenn':'sTren';side=ny;
   $('sTren').hidden=ny!=='sTren';$('sRenn').hidden=ny!=='sRenn';tip.hidden=true;
   $('faner').querySelectorAll('a').forEach(a=>(a.hash==='#passering')===(ny==='sRenn')?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
-  if(ny==='sTren')tegn();
+  if(ny==='sTren')tegn();else passering();
   scrollTo(0,rull[ny]||0);
 }
 $('faner').onclick=e=>{const a=e.target.closest('a');if(!a)return;e.preventDefault();if(a.hasAttribute('aria-current'))return scrollTo({top:0,behavior:'smooth'});history.replaceState(null,'',a.hash);visSide()};
@@ -616,7 +627,7 @@ $('fHent').onsubmit=async e=>{
   try{
     lagreOkter(l=>{const noekkel=o=>[o.dato,o.akt,o.km,o.min,o.notat].join('|'),ider=new Set(l.map(o=>o.id)),har=new Set(l.map(noekkel));
       const nye=k.okter.map(o=>rens(String(o.id||nyId()),o)).filter(o=>{if(ider.has(o.id)||har.has(noekkel(o)))return false;ider.add(o.id);return true});n=nye.length;return[...l,...nye]});
-    if(k.valg)lagreValg(rensValg(k.valg));
+    if(k.valg)lagreValg(rensValg({start:cfg.start,...k.valg}));
   }catch{return feil('hErr',LAGFEIL)}
   $('dHent').close();const hoppet=k.okter.length-n;
   toast((n?fl(n,'økt','økter')+' er hentet inn.':'Ingen nye økter i kopien.')+(n&&hoppet?` ${hoppet} fantes fra før.`:''));
@@ -626,7 +637,7 @@ $('fHent').onsubmit=async e=>{
 const iPhone=/iPhone|iPad|iPod/.test(navigator.userAgent)||navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1;
 const installert=navigator.standalone===true||matchMedia('(display-mode: standalone)').matches;
 $('hjem').hidden=installert||!iPhone;$('pc').hidden=installert||iPhone;
-addEventListener('storage',e=>{if(e.key===OKTER||e.key===VALG){hent();tegn()}});
+addEventListener('storage',e=>{if(e.key===OKTER||e.key===VALG){hent();tegn();passering()}});
 if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 hent();
 visSide();
