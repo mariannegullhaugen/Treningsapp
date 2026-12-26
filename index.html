@@ -175,7 +175,7 @@ footer{padding:28px 0 calc(100px + env(safe-area-inset-bottom));color:var(--dim)
       <div class="row"><button class="main" id="nyBtn" type="button">Registrer økt</button></div>
     </div>
   </div>
-  <svg id="fjell" role="img" aria-label="Løypeprofil fra Rena til Lillehammer"></svg>
+  <svg id="fjell" role="img" aria-label="Veien til rennet"></svg>
 </header>
 <main>
 <div class="in"><div id="status" role="status" hidden></div>
@@ -252,7 +252,7 @@ footer{padding:28px 0 calc(100px + env(safe-area-inset-bottom));color:var(--dim)
   <div class="row"><button type="button" class="main" id="kopiBtn">Lagre sikkerhetskopi</button><button type="button" id="hentBtn">Hent inn økter</button></div>
 </div></section>
 </main>
-<footer><div class="in">Øktene dine lagres bare på denne enheten og sendes ikke noe sted. Kilometer på ski, rulleski og til fots flytter deg langs løypa. Sykling teller i statistikken, men ikke på reisen. Løypeprofilen er tegnet etter <a href="https://birkebeiner.no/en/undersider-ski/new-page_5/track-description-birkebeinerrennet-turbirken-54-km-og" style="color:inherit">Birkens løypebeskrivelse</a> og er forenklet.</div></footer>
+<footer><div class="in">Øktene dine lagres bare på denne enheten og sendes ikke noe sted. Skiløperen øverst følger skimålet ditt: Langrenn fra 1. november fram til rennet teller, det samme som i planen. Andre aktiviteter teller i statistikken og merkene. Fjellet er en forenklet tegning av <a href="https://birkebeiner.no/en/undersider-ski/new-page_5/track-description-birkebeinerrennet-turbirken-54-km-og" style="color:inherit">løypeprofilen i Birken</a>.</div></footer>
 </div>
 
 <div id="sRenn" hidden>
@@ -309,7 +309,7 @@ const $=i=>document.getElementById(i), esc=s=>String(s).replace(/[&<>"']/g,c=>'&
 const AKT=[['ski','Langrenn'],['lop','Løping'],['rul','Rulleski'],['syk','Sykling'],['ga','Gåtur'],['sty','Styrke'],['ann','Annet']].map(([id,navn])=>({id,navn,c:`var(--c-${id})`}));
 const A=Object.fromEntries(AKT.map(a=>[a.id,a]));
 const REISE=['ski','rul','lop','ga'];
-// km fra start og høyde over havet, etter Birkens løypebeskrivelse. Starthøyden er regnet ut fra stigning og fall.
+// fjellet i toppen har formen til Birken: km fra start og høyde over havet, etter Birkens løypebeskrivelse. Starthøyden er regnet ut fra stigning og fall.
 const LOYPE=[[0,302,'Rena'],[9,640,'Skramstadsetra'],[12.5,820,'Dølfjellet'],[15.5,760,'Dambua'],[20,880,'Raudfjellet'],[28,660,'Kvarstaddammen'],[35,910,'Midtfjellet'],[40,880,'Sjusjøen'],[53,490,'Lillehammer']];
 const LEN=53;
 const STD={navn:'Birkebeinerrennet',dato:'2027-03-20',dist:53,gren:'ski',ukeKm:20,ukeOkt:3,skiMaal:1000,folg:true,terr:3,start:'10:00'};
@@ -355,7 +355,7 @@ function tallene(l){
   const lengst={};l.forEach(o=>{if(o.km>(lengst[o.akt]?.km||0))lengst[o.akt]=o});
   const t=agg(l);
   return{...t,best,naa,lengst,reise:l.reduce((s,o)=>s+(REISE.includes(o.akt)?o.km:0),0),ukeKm:Math.max(0,...keys.map(k=>uker[k].km)),ukeN:Math.max(0,...keys.map(k=>uker[k].n)),sekk:l.filter(o=>o.sekk).length,slag:new Set(l.map(o=>o.akt)).size}}
-const merker=T=>[['1','Første spor','Registrer én økt',T.n,1],['3×','Tre på ei uke','Tre økter i samme uke',T.ukeN,3],['4 u','Holder koken','Tren fire uker på rad',T.best,4],['4','Allsidig','Fire ulike aktiviteter',T.slag,4],['10','Mila på ski','Én skitur på 10 km',T.lengst.ski?.km||0,10],['25','Langturen','Én skitur på 25 km',T.lengst.ski?.km||0,25],['40','Rennklar','Én skitur på 40 km',T.lengst.ski?.km||0,40],['2 kg','Kongsbarnet','Fem økter med sekk',T.sekk,5],['53','Over fjellet','Hele løypa, 53 km til sammen',T.reise,53],['100','Hundre','100 km totalt',T.km,100],['24 t','Et døgn i sporet','24 timer trening',T.min/60,24],['500','Femhundre','500 km totalt',T.km,500]];
+const merker=T=>[['1','Første spor','Registrer én økt',T.n,1],['3×','Tre på ei uke','Tre økter i samme uke',T.ukeN,3],['4 u','Holder koken','Tren fire uker på rad',T.best,4],['4','Allsidig','Fire ulike aktiviteter',T.slag,4],['10','Mila på ski','Én skitur på 10 km',T.lengst.ski?.km||0,10],['25','Langturen','Én skitur på 25 km',T.lengst.ski?.km||0,25],['40','Rennklar','Én skitur på 40 km',T.lengst.ski?.km||0,40],['2 kg','Kongsbarnet','Fem økter med sekk',T.sekk,5],['53','En hel Birken','53 km på ski og til fots til sammen',T.reise,53],['100','Hundre','100 km totalt',T.km,100],['24 t','Et døgn i sporet','24 timer trening',T.min/60,24],['500','Femhundre','500 km totalt',T.km,500]];
 
 /* fjellet */
 const slopes=(()=>{const p=LOYPE,d=[],m=[];for(let i=0;i<p.length-1;i++)d.push((p[i+1][1]-p[i][1])/(p[i+1][0]-p[i][0]));
@@ -364,23 +364,23 @@ const hoyde=x=>{let i=0;while(i<LOYPE.length-2&&x>LOYPE[i+1][0])i++;const[a,ya]=
 function fjell(){
   const el=$('fjell'),W=el.clientWidth,H=el.clientHeight;if(!W)return;
   const pad=Math.max(34,(W-1240)/2+36),X=k=>pad+k/LEN*(W-2*pad),Y=h=>H-62-(h-302)/608*(H-150);
-  const T=tallene(S),runde=Math.floor(T.reise/LEN+1e-9),pos=T.reise-runde*LEN;
+  const mal=cfg.skiMaal,gjort=skiMot(S),pos=mal>0?Math.min(1,gjort/mal)*LEN:0;
   const pts=(a,b)=>{const r=[];for(let k=a;k<b;k+=.4)r.push(k);r.push(b);return r.map(k=>X(k).toFixed(1)+','+Y(hoyde(k)).toFixed(1)).join(' L')};
   const kurve=(base,amp,f,s)=>{let d=`M0,${H}`;for(let x=0;x<=W+20;x+=20)d+=` L${x},${(H*base-amp*(Math.sin(x*f+s)+.55*Math.sin(x*f*2.3+s*2)+.2*Math.sin(x*f*5.1))).toFixed(1)}`;return d+` L${W+20},${H}Z`};
   let tr='';for(let i=0;i<60;i++){const k=(i*7.31)%53,h=hoyde(k);if(h>790)continue;const s=(11+(i*5)%13)*(H/300),x=X(k),y=Y(h)+5;tr+=`<path d="M${x},${y-s*2.1}l${s*.42},${s*.95}h-${s*.16}l${s*.36},${s*1.15}h-${s*1.24}l${s*.36},-${s*1.15}h-${s*.16}z"/>`}
-  // stedsnavn: viktigst først, bare der det er plass
-  const brukt=[];let navn='';for(const i of[0,8,6,2,5,1,7,4,3]){const[k,h,n]=LOYPE[i],w=n.length*7.6+12,anc=i<2?'start':i>6?'end':'middle';let x=X(k)+(i===0?-20:i<2?9:i===8?20:i===7?6:0);const l=anc==='start'?x:anc==='end'?x-w:x-w/2,y=Math.max(Y(h)+6,...Array.from({length:9},(_,j)=>Y(hoyde(Math.min(LEN,Math.max(0,(l+(w-12)*j/8-pad)/(W-2*pad)*LEN))))))+19;
+  // milepæler for hver firedel av skimålet
+  const brukt=[],mil=[0,1,2,3,4].map(i=>i*LEN/4),merke=i=>i===0?'Start':i===4?(/birk/i.test(cfg.navn)?'Birken':'Mål'):mal>0?nf(mal*i/4,0)+' km':'';
+  let navn='';for(const i of[0,4,2,1,3]){const k=mil[i],n=merke(i);if(!n)continue;const w=n.length*7.6+12,anc=i===0?'start':i===4?'end':'middle',x=X(k)+(i===0?-20:i===4?20:0),l=i===0?x:i===4?x-w:x-w/2,y=Math.max(Y(hoyde(k))+6,...Array.from({length:9},(_,j)=>Y(hoyde(Math.min(LEN,Math.max(0,(l+(w-12)*j/8-pad)/(W-2*pad)*LEN))))))+19;
     if(brukt.some(b=>l<b[1]&&l+w>b[0]&&Math.abs(y-b[2])<20))continue;brukt.push([l,l+w,y]);navn+=`<text x="${x}" y="${y}" text-anchor="${anc}">${n}</text>`}
-  const y0=Y(hoyde(pos)),dx=.8,a=Math.max(0,pos-dx),b=Math.min(LEN,pos+dx),v=Math.atan2(Y(hoyde(b))-Y(hoyde(a)),X(b)-X(a))*180/Math.PI,sc=W<600?1:1.35;
+  const framme=pos>=LEN,y0=Y(hoyde(pos))-(framme?8:0),dx=.8,a=Math.max(0,pos-dx),b=Math.min(LEN,pos+dx),v=Math.atan2(Y(hoyde(b))-Y(hoyde(a)),X(b)-X(a))*180/Math.PI,sc=W<600?1:1.35;
   el.innerHTML=`<circle cx="${W*.7}" cy="${H*.2}" r="${H*.11}" fill="#fff" fill-opacity=".85"/><path d="${kurve(.5,H*.1,.0075,1)}" fill="var(--far)"/><path d="${kurve(.66,H*.07,.011,4)}" fill="var(--mid)"/><g fill="var(--tree)">${tr}</g>
   <path d="M0,${H} L0,${Y(285)} L${pts(0,LEN)} L${W},${Y(478)} L${W},${H}Z" fill="var(--bg)"/>
   <path d="M${pts(0,LEN)}" fill="none" stroke="var(--dim)" stroke-opacity=".55" stroke-width="2"/>
   ${pos>0?`<path d="M${pts(0,pos)}" fill="none" stroke="var(--red)" stroke-width="5" stroke-linecap="round"/>`:''}
-  ${LOYPE.map(([k,h])=>`<circle cx="${X(k)}" cy="${Y(h)}" r="4.5" fill="${k<=pos&&pos>0?'var(--red)':'var(--ink)'}" stroke="var(--bg)" stroke-width="2"/>`).join('')}${navn}
-  <g transform="translate(${X(pos)},${y0-3}) rotate(${v}) scale(${sc})" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M-23,0H21q5,0 6,-4" stroke="#10243a" stroke-width="2.6"/><path d="M4,-29L-7,-20L-20,-1M5,-28L15,-22L6,0" stroke="#10243a" stroke-width="1.6"/><path d="M-3,-16L-6,-8L-13,-2M-3,-16L6,-9L7,-2" stroke="#10243a" stroke-width="5"/><path d="M-3,-17L5,-30" stroke="#d4212b" stroke-width="9"/><path d="M4,-29L15,-22M4,-29L-7,-20" stroke="#d4212b" stroke-width="4"/><path d="M-9,-23L-2,-34" stroke="#f2b632" stroke-width="6.5"/><circle cx="10" cy="-39" r="4.8" fill="#f3c7a4"/><path d="M5,-40a5.2,5.2 0 0 1 10,-2z" fill="#fff" stroke="#fff" stroke-width="1.5"/></g>`;
-  const neste=LOYPE.find(p=>p[0]>pos+1e-9),igjen=neste[0]-pos;
-  const tekst=T.reise===0?'Du står på startstreken på Rena. Hver kilometer på ski eller til fots flytter deg mot Lillehammer.':`${runde?`Tur ${runde+1} over fjellet. `:''}Du er ${nf(pos)} km fra Rena, og det er ${nf(igjen)} km til ${neste[2]}.`;
-  $('reise').textContent=tekst;el.setAttribute('aria-label','Løypeprofil fra Rena til Lillehammer. '+tekst);
+  ${mil.map(k=>`<circle cx="${X(k)}" cy="${Y(hoyde(k))}" r="4.5" fill="${k<=pos&&pos>0?'var(--red)':'var(--ink)'}" stroke="var(--bg)" stroke-width="2"/>`).join('')}${navn}
+  <g transform="translate(${X(pos)-(framme?6:0)},${y0-3}) rotate(${framme?0:v}) scale(${sc})" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M-23,0H21q5,0 6,-4" stroke="#10243a" stroke-width="2.6"/><path d="M4,-29L-7,-20L-20,-1M5,-28L15,-22L6,0" stroke="#10243a" stroke-width="1.6"/><path d="M-3,-16L-6,-8L-13,-2M-3,-16L6,-9L7,-2" stroke="#10243a" stroke-width="5"/><path d="M-3,-17L5,-30" stroke="#d4212b" stroke-width="9"/><path d="M4,-29L15,-22M4,-29L-7,-20" stroke="#d4212b" stroke-width="4"/><path d="M-9,-23L-2,-34" stroke="#f2b632" stroke-width="6.5"/><circle cx="10" cy="-39" r="4.8" fill="#f3c7a4"/><path d="M5,-40a5.2,5.2 0 0 1 10,-2z" fill="#fff" stroke="#fff" stroke-width="1.5"/></g>`;
+  const tekst=!(mal>0)?'Sett et skimål under «Mål og innstillinger», så viser fjellet hvor langt du er kommet.':gjort>=mal?`Du er framme! Du har gått ${nf(gjort)} km på ski og er klar for ${cfg.navn}.`:gjort===0?`Veien til ${cfg.navn} er ${nf(mal)} km på ski. Den første turen tar deg ut fra start.`:`Du har gått ${nf(gjort)} km på ski. Det er ${nf(mal-gjort)} km igjen til du er klar for ${cfg.navn}.`;
+  $('reise').textContent=tekst;el.setAttribute('aria-label','Veien til rennet. '+tekst);
 }
 
 /* søyler */
@@ -443,10 +443,12 @@ function uka(){
   $('dagerTxt').textContent=g<0?`${cfg.navn} er gått. Sett et nytt mål.`:g===0?`I dag er det ${cfg.navn}!`:`${g===1?'dag':'dager'} til ${cfg.navn}, ${fd(D(cfg.dato),{day:'numeric',month:'long'}).replace(' ','\u00a0')}`;
 }
 /* plan og sluttid */
-const skiKm=(a,b)=>S.reduce((s,o)=>s+(o.akt==='ski'&&o.dato>=a&&o.dato<b?o.km:0),0);
+const skiKm=(a,b,l=S)=>l.reduce((s,o)=>s+(o.akt==='ski'&&o.dato>=a&&o.dato<b?o.km:0),0);
+const sesong=()=>{const d=D(cfg.dato);return iso(new Date(d.getFullYear()-(d.getMonth()<10?1:0),10,1))};
+const skiMot=l=>skiKm(sesong(),cfg.dato,l); // skikilometer fra 1. november fram til rennet
 function planen(){
-  const lop=D(cfg.dato),start=pluss(man(lop),-77),ses=iso(new Date(lop.getFullYear()-(lop.getMonth()<10?1:0),10,1)),foer=skiKm(ses,iso(start)),f=Math.max(0,cfg.skiMaal-foer)/1000;
-  return{ses,gjort:skiKm(ses,cfg.dato),uker:PLAN.map((p,i)=>{const a=pluss(start,i*7),b=i===11?lop:pluss(a,7),d=p.slice(0,4).map(x=>x*f);return{i,a,b,d,n:p[4],rad:p[5],km:d.reduce((x,y)=>x+y,0),okt:p.slice(0,3).filter(x=>x).length+p[4],gjort:skiKm(iso(a),iso(b))}})}}
+  const lop=D(cfg.dato),start=pluss(man(lop),-77),ses=sesong(),foer=skiKm(ses,iso(start)),f=Math.max(0,cfg.skiMaal-foer)/1000;
+  return{ses,gjort:skiMot(S),uker:PLAN.map((p,i)=>{const a=pluss(start,i*7),b=i===11?lop:pluss(a,7),d=p.slice(0,4).map(x=>x*f);return{i,a,b,d,n:p[4],rad:p[5],km:d.reduce((x,y)=>x+y,0),okt:p.slice(0,3).filter(x=>x).length+p[4],gjort:skiKm(iso(a),iso(b))}})}}
 const planUke=()=>{if(!cfg.folg||cfg.gren!=='ski'||!(cfg.skiMaal>0))return null;const t=idag();return planen().uker.find(u=>iso(u.a)<=t&&t<iso(u.b)&&u.km>0)||null};
 const skifart=()=>{const g=iso(pluss(new Date(),-28)),m=S.filter(o=>o.akt==='ski'&&o.km&&o.min),l=m.filter(o=>o.dato>=g),b=l.length?l:m.slice(0,5),t=agg(b);return t.n?{v:t.km/t.min*60,n:t.n,km:t.km,maks:Math.max(...b.map(o=>o.km))}:null};
 const RENN={km:53,stig:21.2}; // stigning i meter per km, 1121 m på 52,9 km
@@ -544,7 +546,7 @@ function hent(){
 const krev=()=>{if(!lesbar)throw Error('Lageret kan ikke leses')};
 // leser lageret på nytt før hver endring, så to åpne vinduer ikke skriver over hverandre
 function lagreOkter(endre){hent();krev();const ny=sorter(endre([...S]));skriv(OKTER,ny);S=ny;tegn();navigator.storage?.persist?.().catch(()=>{})}
-function lagreValg(o){krev();skriv(VALG,o);cfg=rensValg(o);uka();plan();statistikk();passering()}
+function lagreValg(o){krev();skriv(VALG,o);cfg=rensValg(o);fjell();uka();plan();statistikk();passering()}
 const settOkt=o=>lagreOkter(l=>[...l.filter(x=>x.id!==o.id),o]);
 const nyId=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,10);
 
@@ -568,8 +570,9 @@ function feiring(for_,ny,o){
   const a=tallene(for_),b=tallene(ny),nye=merker(b).filter((m,i)=>m[3]>=m[4]&&merker(a)[i][3]<m[4]).map(m=>m[1]);
   const r=[];if(nye.length)r.push(`Nytt merke: ${nye.join(' og ')}!`);
   if(for_.some(x=>x.akt===o.akt&&x.km)&&o.km>(a.lengst[o.akt]?.km||0))r.push(`Ny lengste økt i ${A[o.akt].navn.toLowerCase()}.`);
-  const ra=Math.floor(a.reise/LEN),rb=Math.floor(b.reise/LEN);
-  if(rb>ra)r.push('Du er framme på Lillehammer! Ny tur starter på Rena.');else{const p=LOYPE.filter(x=>x[0]>a.reise-ra*LEN&&x[0]<=b.reise-rb*LEN).at(-1);if(p)r.push(`Du passerte ${p[2]}.`)}
+  const ma=cfg.skiMaal,fa=skiMot(for_),fb=skiMot(ny);
+  if(ma>0){if(fa<ma&&fb>=ma)r.unshift(`Du har nådd skimålet på ${nf(ma)} km og er klar for ${cfg.navn}!`);
+    else{const i=[3,2,1].find(i=>fa<ma*i/4&&fb>=ma*i/4);if(i)r.push(`Du har gått ${['en firedel av','halve','tre firedeler av'][i-1]} veien til ${cfg.navn}.`)}}
   return 'Økta er lagret. '+(r.slice(0,2).join(' ')||(o.km?`${nf(o.km,2)} km til i banken.`:'Godt jobbet.'));
 }
 $('fOkt').onsubmit=e=>{
