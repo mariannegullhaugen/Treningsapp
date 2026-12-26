@@ -103,6 +103,17 @@ tfoot td{font-weight:600;border-bottom:0;font-size:18px}
 .hjem p{margin-top:6px;max-width:62ch}.hjem ol{margin:10px 0 0;padding-left:22px}.hjem li{padding:3px 0}
 input[type=date]{-webkit-appearance:none;appearance:none;text-align:left}input::-webkit-date-and-time-value{text-align:left}
 textarea{min-height:110px;resize:vertical}
+/* faner og passeringstider */
+#faner{position:fixed;z-index:5;inset:auto 0 0;display:flex;justify-content:center;gap:8px;background:var(--bg);border-top:1px solid var(--line);padding:6px max(12px,env(safe-area-inset-right)) calc(6px + env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left))}
+#faner a{flex:0 1 240px;display:grid;place-items:center;min-height:46px;border-radius:8px;color:inherit;text-decoration:none;font-weight:600}
+#faner a[aria-current]{background:var(--ink);color:var(--bg)}
+#rTopp{background:linear-gradient(var(--sky1),var(--sky2) 160%);color:#fff;padding:calc(28px + env(safe-area-inset-top)) 0 26px}
+#rTopp p{font-size:18px;margin-top:8px}
+.pass{list-style:none;margin:0;padding:0;max-width:680px}
+.pass li{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:2px 20px;padding:18px 0;border-bottom:1px solid var(--line);align-items:end}
+.pass h3{font-size:26px}.pass .km{color:var(--dim)}.pass small{display:block;font-size:14px;color:var(--dim)}
+.pass .t{text-align:right;min-width:82px}.pass .t .num{font-size:38px}.pass .t .frist{color:var(--dim)}
+.pass .etp{grid-column:1/-1;font-size:15px;margin-top:6px}
 /* merker */
 #merker{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:24px 14px;margin-top:20px}
 #merker div{text-align:center;line-height:1.3;font-size:15px}
@@ -132,9 +143,9 @@ fieldset{border:0;padding:0;margin:0}legend{font-weight:600;font-size:15px;paddi
 .err{color:var(--red);font-weight:600}
 #tip{position:fixed;z-index:9;pointer-events:none;background:var(--ink);color:var(--bg);padding:9px 12px;border-radius:8px;font-size:14px;max-width:240px}
 #tip div{display:flex;align-items:center}#tip span{margin-left:auto;padding-left:14px}
-#toast{position:fixed;z-index:10;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translateX(-50%);width:max-content;max-width:calc(100vw - 32px);background:var(--ink);color:var(--bg);padding:14px 18px;border-radius:12px;display:flex;gap:14px;align-items:center;font-weight:500}
+#toast{position:fixed;z-index:10;left:50%;bottom:calc(76px + env(safe-area-inset-bottom));transform:translateX(-50%);width:max-content;max-width:calc(100vw - 32px);background:var(--ink);color:var(--bg);padding:14px 18px;border-radius:12px;display:flex;gap:14px;align-items:center;font-weight:500}
 #toast button{background:none;color:inherit;text-decoration:underline;padding:0 6px}
-footer{padding:28px 0 calc(48px + env(safe-area-inset-bottom));color:var(--dim);font-size:15px}
+footer{padding:28px 0 calc(100px + env(safe-area-inset-bottom));color:var(--dim);font-size:15px}
 @media(max-width:820px){.two,.charts{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:820px){.log{grid-template-columns:minmax(0,1fr) auto auto;gap:0 12px}.log .d{grid-column:1/-1;font-size:14px}.log .p{display:none}.log .row{grid-column:1/-1;gap:0;margin-left:-8px}}
 @media(max-width:640px){
@@ -147,6 +158,7 @@ footer{padding:28px 0 calc(48px + env(safe-area-inset-bottom));color:var(--dim);
 </style>
 </head>
 <body>
+<div id="sTren">
 <header>
   <div class="in">
     <div class="top"><button id="setBtn" type="button">Mål og innstillinger</button></div>
@@ -235,6 +247,18 @@ footer{padding:28px 0 calc(48px + env(safe-area-inset-bottom));color:var(--dim);
 </div></section>
 </main>
 <footer><div class="in">Øktene dine lagres bare på denne enheten og sendes ikke noe sted. Kilometer på ski, rulleski og til fots flytter deg langs løypa. Sykling teller i statistikken, men ikke på reisen. Løypeprofilen er tegnet etter <a href="https://birkebeiner.no/en/undersider-ski/new-page_5/track-description-birkebeinerrennet-turbirken-54-km-og" style="color:inherit">Birkens løypebeskrivelse</a> og er forenklet.</div></footer>
+</div>
+
+<div id="sRenn" hidden>
+<div id="rTopp"><div class="in"><h1>Passeringstider</h1><p id="rMaal"></p></div></div>
+<main class="in" style="padding-top:12px;padding-bottom:calc(110px + env(safe-area-inset-bottom))">
+  <ol class="pass" id="pass"></ol>
+  <h2 style="font-size:28px;margin-top:34px">Slik er tidene regnet ut</h2>
+  <p style="margin-top:8px;max-width:62ch">Jevn fart passer dårlig i Birken, siden det går mye oppover først og nedover til slutt. Tidene følger derfor fordelingen til 37 løpere som gikk inn på mellom 6 t 15 min og 6 t 45 min i 2023, rundet av til nærmeste 5 minutter. Føre og vær kan flytte dem.</p>
+  <p style="margin-top:12px;max-width:62ch">Den som ikke har passert innen sperrefristen, blir tatt ut av rennet. Kilometer og frister er hentet fra <a href="https://birken.no/no/ski/birkebeinerrennet-54-km" style="color:inherit">birken.no</a> i desember 2026. Sjekk dem igjen før start.</p>
+</main>
+</div>
+<nav id="faner" aria-label="Sider"><a href="#trening">Trening</a><a href="#passering">Passeringstider</a></nav>
 
 <dialog id="dOkt" aria-labelledby="dTit"><h2 id="dTit">Registrer økt</h2>
 <form id="fOkt" novalidate>
@@ -535,6 +559,25 @@ $('csv').onclick=()=>{const q=s=>'"'+String(s).replace(/^[=+\-@]/,"'$&").replace
 let sistW=0;const ro=new ResizeObserver(()=>{if(innerWidth!==sistW){sistW=innerWidth;fjell();statistikk()}});ro.observe(document.body);
 let dagNaa=idag();document.addEventListener('visibilitychange',()=>{if(!document.hidden&&dagNaa!==idag()){dagNaa=idag();tegn();if(!datoRort){$('dato').max=idag();$('dato').value=idag()}}});
 
+/* passeringstider: minutter etter start for 6 t 30 min, og sperrefrist i minutter etter midnatt */
+const START=600,PASS=[['Skramstadsetra',9,75,735],['Kvarstad',28,215,930],['Sjusjøen',40,320,1050],['Mål, Lillehammer',53,390,1140]];
+const kl=m=>Math.floor(m/60)+':'+String(m%60).padStart(2,'0');
+{const maal=PASS.at(-1)[2];
+$('rMaal').textContent=`Start kl. ${kl(START)}. I mål kl. ${kl(START+maal)} etter ${tid(maal)}.`;
+$('pass').innerHTML=PASS.map(([navn,km,min,frist],i)=>{const[,k0,m0]=PASS[i-1]||[0,0,0];
+  return`<li><div><h3>${navn}</h3><span class="km">${km} km</span></div><div class="t"><small>Vær her</small><span class="num">${kl(START+min)}</span></div><div class="t"><small>Sperrefrist</small><span class="num frist">${kl(frist)}</span></div><div class="etp">${tid(min)} etter start, ${tid(frist-START-min)} før fristen. Etappen er ${km-k0} km i ${nf((km-k0)/(min-m0)*60)} km/t.</div></li>`}).join('')}
+const rull={};let side='';
+function visSide(){
+  if(side)rull[side]=scrollY;
+  const ny=location.hash==='#passering'?'sRenn':'sTren';side=ny;
+  $('sTren').hidden=ny!=='sTren';$('sRenn').hidden=ny!=='sRenn';tip.hidden=true;
+  $('faner').querySelectorAll('a').forEach(a=>(a.hash==='#passering')===(ny==='sRenn')?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
+  if(ny==='sTren')tegn();
+  scrollTo(0,rull[ny]||0);
+}
+$('faner').onclick=e=>{const a=e.target.closest('a');if(!a)return;e.preventDefault();if(a.hasAttribute('aria-current'))return scrollTo({top:0,behavior:'smooth'});history.replaceState(null,'',a.hash);visSide()};
+addEventListener('hashchange',visSide);
+
 /* sikkerhetskopi */
 async function delFil(navn,type,data){
   const fil=new File([data],navn,{type});
@@ -586,7 +629,7 @@ $('hjem').hidden=installert||!iPhone;$('pc').hidden=installert||iPhone;
 addEventListener('storage',e=>{if(e.key===OKTER||e.key===VALG){hent();tegn()}});
 if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 hent();
-tegn();
+visSide();
 }
 </script>
 </body>
