@@ -147,6 +147,12 @@ fieldset{border:0;padding:0;margin:0}legend{font-weight:600;font-size:15px;paddi
 .f3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.f2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 .check{display:flex;gap:10px;align-items:center;min-height:44px}.check input{width:22px;height:22px;margin:0;accent-color:var(--redfill)}
 .err{color:var(--red);font-weight:600}
+/* øvelser i styrkeøkter */
+.ov{padding:14px 0 12px;border-top:1px solid var(--line)}.ov:first-child{border-top:0;padding-top:4px}
+.ov .hode,.ov .sett{display:grid;gap:8px;align-items:end}.ov .hode{grid-template-columns:minmax(0,1fr) 44px}
+.ov .sett{grid-template-columns:46px minmax(0,1fr) minmax(0,1fr) 44px;margin-top:8px}.ov .sett>span{align-self:center;color:var(--dim);font-size:15px}
+.ov .sett label{position:relative;font-weight:400}.ov .sett input{margin:0;padding-right:46px}.ov .sett label span{position:absolute;right:12px;top:50%;transform:translateY(-50%);color:var(--dim);font-size:15px;pointer-events:none}
+.ov .x{width:44px;padding:0;font-size:22px;background:none;color:var(--dim)}.ov .til{margin-top:6px;margin-left:-8px}
 #tip{position:fixed;z-index:9;pointer-events:none;background:var(--ink);color:var(--bg);padding:9px 12px;border-radius:8px;font-size:14px;max-width:240px}
 #tip div{display:flex;align-items:center}#tip span{margin-left:auto;padding-left:14px}
 #toast{position:fixed;z-index:10;left:50%;bottom:calc(76px + env(safe-area-inset-bottom));transform:translateX(-50%);width:max-content;max-width:calc(100vw - 32px);background:var(--ink);color:var(--bg);padding:14px 18px;border-radius:12px;display:flex;gap:14px;align-items:center;font-weight:500}
@@ -241,7 +247,7 @@ footer{padding:28px 0 calc(100px + env(safe-area-inset-bottom));color:var(--dim)
 
 <section><div class="in">
   <div class="head"><h2>Alle økter</h2><button type="button" id="csv" hidden>Last ned som CSV</button></div>
-  <div class="filters"><label>Aktivitet<select id="fAkt"><option value="">Alle</option></select></label><label>Søk i notater<input id="fSok" type="search" autocomplete="off"></label></div>
+  <div class="filters"><label>Aktivitet<select id="fAkt"><option value="">Alle</option></select></label><label>Søk i øktene<input id="fSok" type="search" autocomplete="off"></label></div>
   <div id="logg"></div><button type="button" id="mer" hidden style="margin-top:16px">Vis flere</button>
 </div></section>
 
@@ -270,11 +276,15 @@ footer{padding:28px 0 calc(100px + env(safe-area-inset-bottom));color:var(--dim)
 <dialog id="dOkt" aria-labelledby="dTit"><h2 id="dTit">Registrer økt</h2>
 <form id="fOkt" novalidate>
   <fieldset><legend>Aktivitet</legend><div class="chips" id="chips"></div></fieldset>
-  <div class="f3"><label>Kilometer<input id="km" inputmode="decimal" autocomplete="off" placeholder="0"></label><label>Timer<input id="t" inputmode="numeric" autocomplete="off" placeholder="0"></label><label>Minutter<input id="m" inputmode="numeric" autocomplete="off" placeholder="0"></label></div>
+  <div class="f3"><label id="kmL">Kilometer<input id="km" inputmode="decimal" autocomplete="off" placeholder="0"></label><label>Timer<input id="t" inputmode="numeric" autocomplete="off" placeholder="0"></label><label>Minutter<input id="m" inputmode="numeric" autocomplete="off" placeholder="0"></label></div>
   <p class="dim" id="fart" aria-live="polite">Farten regnes ut når du har fylt inn kilometer og tid.</p>
+  <fieldset id="ovF" hidden><legend>Øvelser</legend>
+    <p class="dim" style="font-size:15px;margin-bottom:6px">La kg stå tomt når du bruker egen kroppsvekt.</p>
+    <div id="ovL"></div><datalist id="ovNavn"></datalist>
+    <div class="row"><button type="button" id="ovNy">Legg til øvelse</button><button type="button" class="plain" id="ovSist">Hent øvelsene fra forrige styrkeøkt</button></div></fieldset>
   <label>Dato<input id="dato" type="date"></label>
   <label>Notat (valgfritt)<input id="notat" maxlength="300" autocomplete="off" placeholder="Føre, form, rute …"></label>
-  <label class="check"><input type="checkbox" id="sekk">Gikk med sekk på minst 2 kg, som i rennet</label>
+  <label class="check" id="sekkL"><input type="checkbox" id="sekk">Gikk med sekk på minst 2 kg, som i rennet</label>
   <p class="err" id="oErr" role="alert" hidden></p>
   <div class="row"><button class="main" id="lagre">Lagre økt</button><button type="button" class="plain" data-lukk>Avbryt</button></div>
 </form></dialog>
@@ -342,10 +352,15 @@ let edit=null,datoRort=false,forsteTegn=true;
 try{Object.assign(V,JSON.parse(localStorage.getItem('birken-visning')||'{}'),{off:0,vis:15})}catch{}
 const husk=()=>{try{localStorage.setItem('birken-visning',JSON.stringify({per:V.per,enh:V.enh,sum:V.sum,tid:V.tid}))}catch{}};
 const gyldigDato=s=>/^\d{4}-\d\d-\d\d$/.test(s)&&iso(D(s))===s;
-const rens=(id,o)=>{const km=Number(o.km),min=Number(o.min);return{id,akt:A[o.akt]?o.akt:'ann',dato:gyldigDato(o.dato)?o.dato:idag(),km:km>0&&isFinite(km)?km:0,min:min>0&&isFinite(min)?min:0,sekk:!!o.sekk,notat:typeof o.notat==='string'?o.notat:'',laget:Number(o.laget)||0}};
+// øvelser: [{navn, sett:[{rep, kg}]}], kg er 0 ved egen kroppsvekt
+const rensOv=l=>(Array.isArray(l)?l:[]).map(v=>({navn:String(v?.navn??'').replace(/\s+/g,' ').trim().slice(0,60),sett:(Array.isArray(v?.sett)?v.sett:[]).map(x=>({rep:Number(x?.rep),kg:Number(x?.kg)||0})).filter(x=>x.rep>0&&isFinite(x.rep)&&x.kg>=0&&isFinite(x.kg))})).filter(v=>v.navn&&v.sett.length);
+const rens=(id,o)=>{const ov=rensOv(o.ovelser);const km=Number(o.km),min=Number(o.min);return{id,...(ov.length?{ovelser:ov}:{}),akt:A[o.akt]?o.akt:'ann',dato:gyldigDato(o.dato)?o.dato:idag(),km:km>0&&isFinite(km)?km:0,min:min>0&&isFinite(min)?min:0,sekk:!!o.sekk,notat:typeof o.notat==='string'?o.notat:'',laget:Number(o.laget)||0}};
 const sorter=l=>l.sort((a,b)=>a.dato<b.dato?1:a.dato>b.dato?-1:b.laget-a.laget);
 const agg=l=>l.reduce((s,o)=>(s.km+=o.km,s.min+=o.min,s.n++,s),{km:0,min:0,n:0});
 const mellom=(fra,til)=>{const a=iso(fra),b=iso(til);return S.filter(o=>o.dato>=a&&o.dato<b)};
+
+// like sett etter hverandre slås sammen: «3 × 10 med 40 kg, 8 med 45 kg»
+const settTekst=l=>{const g=[];l.forEach(x=>{const f=g.at(-1);f&&f.rep===x.rep&&f.kg===x.kg?f.n++:g.push({...x,n:1})});return g.map(x=>`${x.n>1?x.n+' × ':''}${x.rep}${x.kg?` med ${nf(x.kg,2)} kg`:x.n>1?'':' reps'}`).join(', ')};
 
 function tallene(l){
   const uker={};l.forEach(o=>{const k=iso(man(D(o.dato)));(uker[k]??={km:0,n:0}).km+=o.km;uker[k].n++});
@@ -519,8 +534,8 @@ function merkene(){
   $('merker').innerHTML=merker(T).map(([k,n,b,v,av])=>`<div class="${v>=av?'ok':''}"><b>${k}</b><strong>${n}</strong>${b}<br><small>${v>=av?'Oppnådd':nf(Math.floor(v*10)/10)+' av '+av}</small></div>`).join('');
 }
 function logg(){
-  const q=$('fSok').value.trim().toLowerCase(),a=$('fAkt').value,l=S.filter(o=>(!a||o.akt===a)&&(!q||o.notat.toLowerCase().includes(q)));
-  $('logg').innerHTML=l.slice(0,V.vis).map(o=>`<div class="log"><span class="d dim">${fd(D(o.dato),{weekday:'short',day:'numeric',month:'short',...(o.dato.slice(0,4)!=new Date().getFullYear()?{year:'numeric'}:{})})}</span><span class="n"><i class="sw" style="background:${A[o.akt].c}"></i>${A[o.akt].navn}${o.sekk?' med sekk':''}${o.notat?`<em>${esc(o.notat)}</em>`:''}</span><span class="v">${o.km?nf(o.km,2)+' km':'–'}</span><span class="v">${o.min?tid(o.min):'–'}</span><span class="v p dim">${fart(o.akt,o.km,o.min)}</span><span class="row" style="flex-wrap:nowrap"><button type="button" class="plain" data-e="${esc(o.id)}">Rediger</button><button type="button" class="plain" data-s="${esc(o.id)}">Slett</button></span></div>`).join('')||`<p class="empty">${S.length?'Ingen økter passer med søket.':'Ingen økter ennå. Trykk «Registrer økt» når du har vært ute, så dukker den opp her.'}</p>`;
+  const q=$('fSok').value.trim().toLowerCase(),a=$('fAkt').value,l=S.filter(o=>(!a||o.akt===a)&&(!q||[o.notat,...(o.ovelser||[]).map(v=>v.navn)].some(t=>t.toLowerCase().includes(q))));
+  $('logg').innerHTML=l.slice(0,V.vis).map(o=>`<div class="log"><span class="d dim">${fd(D(o.dato),{weekday:'short',day:'numeric',month:'short',...(o.dato.slice(0,4)!=new Date().getFullYear()?{year:'numeric'}:{})})}</span><span class="n"><i class="sw" style="background:${A[o.akt].c}"></i>${A[o.akt].navn}${o.sekk?' med sekk':''}${o.notat?`<em>${esc(o.notat)}</em>`:''}${(o.ovelser||[]).map(v=>`<em>${esc(v.navn)}: ${settTekst(v.sett)}</em>`).join('')}</span><span class="v">${o.km?nf(o.km,2)+' km':'–'}</span><span class="v">${o.min?tid(o.min):'–'}</span><span class="v p dim">${fart(o.akt,o.km,o.min)}</span><span class="row" style="flex-wrap:nowrap"><button type="button" class="plain" data-e="${esc(o.id)}">Rediger</button><button type="button" class="plain" data-s="${esc(o.id)}">Slett</button></span></div>`).join('')||`<p class="empty">${S.length?'Ingen økter passer med søket.':'Ingen økter ennå. Trykk «Registrer økt» når du har vært ute, så dukker den opp her.'}</p>`;
   $('mer').hidden=l.length<=V.vis;$('csv').hidden=!S.length;kopiStatus();
 }
 function forslag(){const l=IDE[V.tid]||IDE[20],i=l[V.ide%l.length];$('ideTit').textContent=i[1]+' ('+A[i[0]].navn.toLowerCase()+')';$('ideTxt').textContent=i[2]}
@@ -556,15 +571,55 @@ AKT.forEach(a=>{$('fAkt').add(new Option(a.navn,a.id));if(a.id!=='sty')$('sGren'
 const valgtAkt=()=>document.querySelector('[name=akt]:checked')?.value;
 const lesTid=()=>tall($('t').value)*60+tall($('m').value);
 const visFart=()=>{const f=fart(valgtAkt(),tall($('km').value),lesTid());$('fart').textContent=f?'Snittfart '+f:'Farten regnes ut når du har fylt inn kilometer og tid.'};
+
+/* øvelser i skjemaet */
+const OVELSER=['Knebøy','Markløft','Utfall','Push-ups','Pull-ups','Nedtrekk','Sittende roing','Benkpress','Skulderpress','Dips','Rygghev','Sit-ups','Tåhev','Planke (sekunder)'];
+const tilFelt=n=>n?String(n).replace('.',','):'';
+const settRad=x=>`<div class="sett"><span></span><label><input data-rep inputmode="numeric" autocomplete="off" aria-label="Repetisjoner" value="${tilFelt(x?.rep)}"><span>reps</span></label><label><input data-kg inputmode="decimal" autocomplete="off" aria-label="Vekt i kilo" value="${tilFelt(x?.kg)}"><span>kg</span></label><button type="button" class="x" data-fjern="sett" aria-label="Fjern settet">×</button></div>`;
+const ovRad=v=>`<div class="ov"><div class="hode"><label>Øvelse<input data-navn list="ovNavn" maxlength="60" autocomplete="off" placeholder="For eksempel knebøy" value="${esc(v?.navn||'')}"></label><button type="button" class="x" data-fjern="ov" aria-label="Fjern øvelsen">×</button></div>${(v?.sett||[null]).map(settRad).join('')}<button type="button" class="plain til" data-sett>Legg til sett</button></div>`;
+const nummer=()=>$('ovL').querySelectorAll('.ov').forEach(v=>v.querySelectorAll('.sett').forEach((x,i)=>x.firstElementChild.textContent='Sett '+(i+1)));
+const ovInn=l=>{$('ovL').innerHTML=l.map(ovRad).join('');nummer()};
+const forrigeStyrke=()=>S.find(o=>o.akt==='sty'&&o.ovelser&&o.id!==edit);
+const ovTom=()=>[...$('ovL').querySelectorAll('input')].every(i=>!i.value.trim());
+const visSist=()=>$('ovSist').hidden=!ovTom()||!forrigeStyrke();
+function visFelt(){
+  const sty=valgtAkt()==='sty';
+  $('ovF').hidden=!sty;$('kmL').hidden=sty&&!$('km').value;$('sekkL').hidden=sty&&!$('sekk').checked;$('fart').hidden=sty;
+  if(sty&&!$('ovL').children.length)ovInn([null]);
+  visSist();
+}
+// gir øvelsene fra skjemaet, eller kaster en tekst som forklarer hva som mangler
+function lesOvelser(){
+  return[...$('ovL').querySelectorAll('.ov')].flatMap(v=>{
+    const navn=v.querySelector('[data-navn]').value.trim(),rader=[...v.querySelectorAll('.sett')].map(x=>[x.querySelector('[data-rep]').value,x.querySelector('[data-kg]').value]).filter(x=>x.some(t=>t.trim()));
+    if(!navn&&!rader.length)return[];
+    if(!navn)throw'Skriv navnet på øvelsen.';
+    if(!rader.length)throw`Fyll inn repetisjoner for ${navn}.`;
+    return[{navn,sett:rader.map(([a,b])=>{const rep=tall(a),kg=tall(b);if(!(rep>0&&rep<=999&&Number.isInteger(rep)))throw`Skriv repetisjoner for ${navn} som et helt tall.`;if(!(kg>=0&&kg<=999))throw`Skriv vekten for ${navn} som et tall, for eksempel 12,5.`;return{rep,kg}})}]});
+}
+$('ovNy').onclick=()=>{$('ovL').insertAdjacentHTML('beforeend',ovRad());nummer();$('ovL').lastElementChild.querySelector('input').focus()};
+$('ovSist').onclick=()=>{const o=forrigeStyrke();if(o){ovInn(o.ovelser);visSist()}};
+$('ovL').onclick=e=>{
+  const b=e.target.closest('button');if(!b)return;const v=b.closest('.ov');
+  if('sett'in b.dataset){const l=v.querySelectorAll('.sett'),f=l[l.length-1]; // nytt sett starter med tallene fra settet før
+    b.insertAdjacentHTML('beforebegin',settRad());const ny=b.previousElementSibling;if(f)for(const k of['[data-rep]','[data-kg]'])ny.querySelector(k).value=f.querySelector(k).value;const i=ny.querySelector('input');i.focus();i.select()}
+  else if(b.dataset.fjern==='ov'||v.querySelectorAll('.sett').length===1)v.remove();else b.closest('.sett').remove();
+  nummer();visSist();
+};
+// Enter går til neste felt i stedet for å lagre økta
+$('ovL').onkeydown=e=>{if(e.key!=='Enter'||e.target.tagName!=='INPUT')return;e.preventDefault();const l=[...$('ovL').querySelectorAll('input')],n=l[l.indexOf(e.target)+1];n?n.focus():e.target.blur()};
+
 function apne(o,akt){
   edit=o?.id||null;datoRort=!!o;feil('oErr');
   $('dTit').textContent=o?'Rediger økt':'Registrer økt';$('lagre').textContent=o?'Lagre endringer':'Lagre økt';
   $('akt-'+(o?.akt||akt||S[0]?.akt||'ski')).checked=true;
   $('km').value=o?.km?String(o.km).replace('.',','):'';$('t').value=o?.min>=60?Math.floor(o.min/60):'';$('m').value=o?.min?Math.round(o.min%60*100)/100:'';
-  $('m').value=$('m').value.replace('.',',');$('dato').max=idag();$('dato').value=o?.dato||idag();$('notat').value=o?.notat||'';$('sekk').checked=!!o?.sekk;visFart();$('dOkt').showModal();
+  $('m').value=$('m').value.replace('.',',');$('dato').max=idag();$('dato').value=o?.dato||idag();$('notat').value=o?.notat||'';$('sekk').checked=!!o?.sekk;
+  ovInn(o?.ovelser||[]);$('ovNavn').innerHTML=[...new Set([...S.flatMap(x=>(x.ovelser||[]).map(v=>v.navn)),...OVELSER])].map(n=>`<option value="${esc(n)}">`).join('');
+  visFelt();visFart();$('dOkt').showModal();
 }
 $('nyBtn').onclick=()=>apne();
-$('fOkt').oninput=e=>{if(e.target.id==='dato')datoRort=true;visFart()};
+$('fOkt').oninput=e=>{if(e.target.id==='dato')datoRort=true;if(e.target.name==='akt')visFelt();else visSist();visFart()};
 document.querySelectorAll('[data-lukk]').forEach(b=>b.onclick=()=>b.closest('dialog').close());
 function feiring(for_,ny,o){
   const a=tallene(for_),b=tallene(ny),nye=merker(b).filter((m,i)=>m[3]>=m[4]&&merker(a)[i][3]<m[4]).map(m=>m[1]);
@@ -579,11 +634,12 @@ $('fOkt').onsubmit=e=>{
   e.preventDefault();const akt=valgtAkt(),km=tall($('km').value),t=tall($('t').value),m=tall($('m').value),dato=datoRort?$('dato').value:idag();
   if(!akt)return feil('oErr','Velg en aktivitet.');
   if([km,t,m].some(isNaN))return feil('oErr','Skriv kilometer og tid som tall, for eksempel 7,5.');
-  if(!km&&!(t*60+m))return feil('oErr','Fyll inn kilometer, tid eller begge deler.');
+  let ovelser=[];if(akt==='sty')try{ovelser=lesOvelser()}catch(x){return feil('oErr',String(x))}
+  if(!km&&!(t*60+m)&&!ovelser.length)return feil('oErr',akt==='sty'?'Fyll inn tid, øvelser eller begge deler.':'Fyll inn kilometer, tid eller begge deler.');
   if(km>500||t*60+m>2880)return feil('oErr','Det ser for mye ut. Sjekk kilometer og tid.');
   if(!dato||dato>idag())return feil('oErr','Velg en dato som ikke er fram i tid.');
   const gml=edit&&S.find(x=>x.id===edit);id=edit||nyId();
-  const o={id,akt,km:Math.round(km*100)/100,min:Math.round((t*60+m)*100)/100,dato,notat:$('notat').value.trim(),sekk:$('sekk').checked,laget:gml?.laget||Date.now()};
+  const o={id,akt,km:Math.round(km*100)/100,min:Math.round((t*60+m)*100)/100,dato,notat:$('notat').value.trim(),sekk:$('sekk').checked,laget:gml?.laget||Date.now(),...(ovelser.length?{ovelser}:{})};
   const for_=S.filter(x=>x.id!==id);
   try{settOkt(o)}catch{return feil('oErr',LAGFEIL)}
   $('dOkt').close();toast(edit?'Endringene er lagret.':feiring(for_,[...for_,o],o));
@@ -603,7 +659,7 @@ seg('perSeg','per',()=>{V.off=0;statistikk()});seg('enhSeg','enh',statistikk);se
 $('forr').onclick=()=>{V.off--;statistikk()};$('neste').onclick=()=>{V.off++;statistikk()};$('naa').onclick=()=>{V.off=0;statistikk()};
 $('ideNy').onclick=()=>{V.ide++;forslag()};$('ideReg').onclick=()=>{const l=IDE[V.tid]||IDE[20];apne(null,l[V.ide%l.length][0])};
 $('fAkt').onchange=$('fSok').oninput=()=>{V.vis=15;logg()};$('mer').onclick=()=>{V.vis+=30;logg()};
-$('csv').onclick=()=>{const q=s=>'"'+String(s).replace(/^[=+\-@]/,"'$&").replace(/"/g,'""')+'"',r=[['Dato','Aktivitet','Kilometer','Minutter','Sekk','Notat'].join(';'),...S.map(o=>[o.dato,A[o.akt].navn,String(o.km).replace('.',','),String(o.min).replace('.',','),o.sekk?'ja':'',q(o.notat)].join(';'))];
+$('csv').onclick=()=>{const q=s=>'"'+String(s).replace(/^[=+\-@]/,"'$&").replace(/"/g,'""')+'"',r=[['Dato','Aktivitet','Kilometer','Minutter','Sekk','Notat','Øvelser'].join(';'),...S.map(o=>[o.dato,A[o.akt].navn,String(o.km).replace('.',','),String(o.min).replace('.',','),o.sekk?'ja':'',q(o.notat),q((o.ovelser||[]).map(v=>v.navn.replace(/\|/g,'/')+': '+v.sett.map(x=>x.rep+(x.kg?' x '+String(x.kg).replace('.',',')+' kg':'')).join(' + ')).join(' | '))].join(';'))];
   delFil('treningslogg.csv','text/csv','\ufeff'+r.join('\r\n'))};
 let sistW=0;const ro=new ResizeObserver(()=>{if(innerWidth!==sistW){sistW=innerWidth;fjell();statistikk()}});ro.observe(document.body);
 let dagNaa=idag();document.addEventListener('visibilitychange',()=>{if(!document.hidden&&dagNaa!==idag()){dagNaa=idag();tegn();if(!datoRort){$('dato').max=idag();$('dato').value=idag()}}});
@@ -653,9 +709,10 @@ $('kopiBtn').onclick=async()=>{
   if(!await delFil(`birken-kopi-${idag()}.json`,'application/json',data))return;
   try{skriv(KOPI,{tid:tidspunkt})}catch{}kopiStatus();
 };
+const lesOvCsv=t=>t?t.split(' | ').map(v=>{const i=v.lastIndexOf(': ');return{navn:v.slice(0,i),sett:v.slice(i+2).split(' + ').map(x=>{const[rep,kg='']=x.replace(' kg','').split(' x ');return{rep:tall(rep),kg:tall(kg)}})}}):[];
 function lesCsv(t){
   const akt=Object.fromEntries(AKT.map(a=>[a.navn,a.id])),felter=l=>[...l.matchAll(/(?:^|;)(?:"((?:[^"]|"")*)"|([^;]*))/g)].map(m=>m[1]!=null?m[1].replace(/""/g,'"'):m[2]);
-  return t.split(/\r?\n/).slice(1).filter(l=>l.trim()).map((l,i)=>{const[dato,navn,km,min,sekk,notat='']=felter(l);return{id:nyId()+i,dato,akt:akt[navn],km:tall(km),min:tall(min),sekk:sekk==='ja',notat:notat.replace(/^'([=+\-@])/,'$1'),laget:Date.now()}});
+  return t.split(/\r?\n/).slice(1).filter(l=>l.trim()).map((l,i)=>{const[dato,navn,km,min,sekk,notat='',ov='']=felter(l);return{id:nyId()+i,dato,akt:akt[navn],km:tall(km),min:tall(min),sekk:sekk==='ja',notat:notat.replace(/^'([=+\-@])/,'$1'),ovelser:lesOvCsv(ov.replace(/^'([=+\-@])/,'$1')),laget:Date.now()}});
 }
 function lesKopi(t){
   t=t.replace(/^\ufeff/,'').trim();
@@ -670,7 +727,7 @@ $('fHent').onsubmit=async e=>{
   if(k.okter.some(o=>!o||!A[o.akt]||!gyldigDato(o.dato)||!(o.km>=0)||!(o.min>=0)))return feil('hErr','Noen av øktene i filen kan ikke leses, så ingenting ble hentet inn.');
   let n=0;
   try{
-    lagreOkter(l=>{const noekkel=o=>[o.dato,o.akt,o.km,o.min,o.notat].join('|'),ider=new Set(l.map(o=>o.id)),har=new Set(l.map(noekkel));
+    lagreOkter(l=>{const noekkel=o=>[o.dato,o.akt,o.km,o.min,o.notat,JSON.stringify(o.ovelser||[])].join('|'),ider=new Set(l.map(o=>o.id)),har=new Set(l.map(noekkel));
       const nye=k.okter.map(o=>rens(String(o.id||nyId()),o)).filter(o=>{if(ider.has(o.id)||har.has(noekkel(o)))return false;ider.add(o.id);return true});n=nye.length;return[...l,...nye]});
     if(k.valg)lagreValg(rensValg({start:cfg.start,...k.valg}));
   }catch{return feil('hErr',LAGFEIL)}
